@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinuxVault — Master Linux & Kali Linux</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #0f1526;
+    --bg3: #141c30;
+    --surface: #1a2340;
+    --surface2: #1f2b4a;
+    --border: #2a3a5c;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --glow: 0 0 20px rgba(0,212,255,0.3);
+    --glow2: 0 0 20px rgba(124,58,237,0.3);
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-display: 'Syne', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-mono);
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 2.5rem;
+    background: rgba(10,14,26,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1.4rem; font-weight: 800;
+    color: var(--accent);
+    text-decoration: none;
+    letter-spacing: -0.5px;
+  }
+  .nav-logo span { color: var(--text2); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    color: var(--text2); text-decoration: none;
+    font-size: 0.82rem; font-weight: 600; letter-spacing: 0.5px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-links a.active { color: var(--accent); }
+  .nav-search {
+    display: flex; align-items: center; gap: 0.5rem;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.4rem 0.8rem;
+  }
+  .nav-search input {
+    background: none; border: none; outline: none;
+    color: var(--text); font-family: var(--font-mono); font-size: 0.8rem;
+    width: 180px;
+  }
+  .nav-search input::placeholder { color: var(--text3); }
+  .search-icon { color: var(--text3); font-size: 0.9rem; }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+  .hamburger span { width: 22px; height: 2px; background: var(--text2); transition: 0.3s; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh; display: flex; align-items: center;
+    padding: 6rem 2.5rem 4rem;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 60% 40%, rgba(0,212,255,0.05) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 80% at 20% 80%, rgba(124,58,237,0.06) 0%, transparent 70%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.15;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+  }
+  .hero-content { position: relative; max-width: 700px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(0,212,255,0.08); border: 1px solid rgba(0,212,255,0.25);
+    border-radius: 20px; padding: 0.3rem 1rem;
+    font-size: 0.75rem; color: var(--accent); font-weight: 600; letter-spacing: 1px;
+    text-transform: uppercase; margin-bottom: 1.5rem;
+    animation: fadeSlideUp 0.6s ease both;
+  }
+  .hero-badge::before { content: '●'; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 800; line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 1.5rem;
+    animation: fadeSlideUp 0.6s 0.1s ease both;
+  }
+  .hero h1 .line1 { display: block; color: var(--text); }
+  .hero h1 .line2 {
+    display: block;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero-desc {
+    color: var(--text2); font-size: 1rem; max-width: 540px;
+    margin-bottom: 2.5rem; line-height: 1.8;
+    animation: fadeSlideUp 0.6s 0.2s ease both;
+  }
+  .hero-cta {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    animation: fadeSlideUp 0.6s 0.3s ease both;
+  }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--accent); color: var(--bg);
+    font-family: var(--font-mono); font-size: 0.85rem; font-weight: 700;
+    padding: 0.75rem 1.75rem; border-radius: 6px; text-decoration: none;
+    transition: all 0.2s; box-shadow: var(--glow);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 30px rgba(0,212,255,0.5); }
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: transparent; color: var(--text);
+    border: 1px solid var(--border);
+    font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600;
+    padding: 0.75rem 1.75rem; border-radius: 6px; text-decoration: none;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .hero-terminal {
+    position: absolute; right: 2.5rem; top: 50%; transform: translateY(-50%);
+    width: 420px;
+    animation: fadeSlideUp 0.8s 0.4s ease both;
+  }
+  .terminal-window {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), var(--glow);
+  }
+  .terminal-header {
+    background: var(--surface); padding: 0.6rem 1rem;
+    display: flex; align-items: center; gap: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .t-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .t-dot.r { background: #ef4444; }
+  .t-dot.y { background: #f59e0b; }
+  .t-dot.g { background: #10b981; }
+  .t-title { margin-left: auto; font-size: 0.7rem; color: var(--text3); }
+  .terminal-body { padding: 1.2rem; font-size: 0.8rem; line-height: 2; }
+  .t-line { display: flex; gap: 0.5rem; }
+  .t-prompt { color: var(--accent3); }
+  .t-cmd { color: var(--text); }
+  .t-output { color: var(--text2); padding-left: 0.5rem; }
+  .t-output.hi { color: var(--accent); }
+  .t-cursor {
+    display: inline-block; width: 8px; height: 14px;
+    background: var(--accent); vertical-align: middle;
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink { 50%{opacity:0} }
+
+  /* STATS */
+  .stats {
+    display: flex; gap: 0; border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .stat {
+    flex: 1; padding: 2rem; text-align: center;
+    border-right: 1px solid var(--border);
+  }
+  .stat:last-child { border-right: none; }
+  .stat-num {
+    font-family: var(--font-display); font-size: 2.5rem; font-weight: 800;
+    color: var(--accent); display: block;
+  }
+  .stat-label { font-size: 0.75rem; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; }
+
+  /* SECTIONS */
+  section { padding: 5rem 2.5rem; }
+  .section-label {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 1rem;
+  }
+  .section-label::before { content: '//'; color: var(--text3); }
+  .section-title {
+    font-family: var(--font-display); font-size: clamp(1.8rem, 3vw, 2.8rem);
+    font-weight: 800; letter-spacing: -1px; margin-bottom: 1rem;
+  }
+  .section-desc { color: var(--text2); max-width: 560px; line-height: 1.8; margin-bottom: 3rem; }
+
+  /* FEATURES */
+  .features { background: var(--bg2); }
+  .features-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5px; background: var(--border);
+    border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+  }
+  .feature-card {
+    background: var(--bg2); padding: 2rem;
+    transition: background 0.2s;
+    position: relative;
+  }
+  .feature-card:hover { background: var(--surface); }
+  .feature-icon {
+    width: 44px; height: 44px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; margin-bottom: 1.2rem;
+    background: rgba(0,212,255,0.08); border: 1px solid rgba(0,212,255,0.2);
+  }
+  .feature-card.purple .feature-icon { background: rgba(124,58,237,0.1); border-color: rgba(124,58,237,0.3); }
+  .feature-card.green .feature-icon { background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.2); }
+  .feature-card.orange .feature-icon { background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.2); }
+  .feature-title { font-family: var(--font-display); font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .feature-text { font-size: 0.82rem; color: var(--text2); line-height: 1.7; }
+
+  /* COMMANDS PREVIEW */
+  .commands-preview { background: var(--bg); }
+  .search-bar {
+    display: flex; align-items: center; gap: 0.75rem;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 0.75rem 1.25rem;
+    margin-bottom: 2rem; max-width: 480px;
+  }
+  .search-bar input {
+    flex: 1; background: none; border: none; outline: none;
+    color: var(--text); font-family: var(--font-mono); font-size: 0.9rem;
+  }
+  .search-bar input::placeholder { color: var(--text3); }
+  .cmd-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+  }
+  .cmd-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 1.2rem;
+    transition: all 0.2s; cursor: pointer;
+  }
+  .cmd-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--glow); }
+  .cmd-name {
+    font-size: 0.95rem; font-weight: 700; color: var(--accent);
+    margin-bottom: 0.4rem; font-family: var(--font-mono);
+  }
+  .cmd-desc { font-size: 0.78rem; color: var(--text2); line-height: 1.6; }
+  .cmd-syntax {
+    margin-top: 0.8rem; background: var(--bg3); border-radius: 4px;
+    padding: 0.4rem 0.7rem; font-size: 0.75rem; color: var(--accent3);
+    border-left: 2px solid var(--accent3);
+  }
+  .view-all-wrap { text-align: center; margin-top: 3rem; }
+
+  /* KALI TOOLS */
+  .kali-tools { background: var(--bg2); }
+  .tools-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.2rem;
+  }
+  .tool-card {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 10px; padding: 1.5rem;
+    transition: all 0.2s; position: relative; overflow: hidden;
+  }
+  .tool-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(124,58,237,0.04), transparent);
+    opacity: 0; transition: opacity 0.2s;
+  }
+  .tool-card:hover { border-color: var(--accent2); }
+  .tool-card:hover::before { opacity: 1; }
+  .tool-header { display: flex; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.8rem; }
+  .tool-icon {
+    width: 38px; height: 38px; border-radius: 7px; flex-shrink: 0;
+    background: rgba(124,58,237,0.12); border: 1px solid rgba(124,58,237,0.3);
+    display: flex; align-items: center; justify-content: center; font-size: 1rem;
+  }
+  .tool-name { font-family: var(--font-display); font-size: 1rem; font-weight: 700; }
+  .tool-cat {
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+    padding: 0.15rem 0.5rem; border-radius: 3px;
+    background: rgba(124,58,237,0.15); color: #a78bfa;
+    display: inline-block; margin-top: 0.2rem;
+  }
+  .tool-desc { font-size: 0.8rem; color: var(--text2); line-height: 1.6; margin-bottom: 1rem; }
+  .tool-install {
+    background: var(--bg); border-radius: 5px; padding: 0.5rem 0.8rem;
+    font-size: 0.75rem; color: var(--accent3); border: 1px solid var(--border);
+    font-family: var(--font-mono);
+  }
+
+  /* REFERENCE TABLE */
+  .reference { background: var(--bg); }
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: var(--surface); }
+  th {
+    padding: 1rem 1.25rem; text-align: left;
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--text3); border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 0.9rem 1.25rem; font-size: 0.82rem;
+    border-bottom: 1px solid rgba(42,58,92,0.5); vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  .td-cmd { color: var(--accent); font-weight: 600; }
+  .td-code { color: var(--accent3); font-size: 0.78rem; }
+  .td-text { color: var(--text2); }
+
+  /* DISCLAIMER */
+  .disclaimer {
+    background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.25);
+    border-radius: 10px; padding: 1.5rem 2rem; margin: 2rem 2.5rem;
+    display: flex; gap: 1rem; align-items: flex-start;
+  }
+  .disc-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 0.1rem; }
+  .disc-title { font-family: var(--font-display); font-weight: 700; color: var(--danger); margin-bottom: 0.4rem; }
+  .disc-text { font-size: 0.83rem; color: var(--text2); line-height: 1.7; }
+
+  /* FOOTER */
+  footer {
+    background: var(--bg2); border-top: 1px solid var(--border);
+    padding: 3rem 2.5rem; display: flex;
+    justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;
+  }
+  .footer-logo { font-family: var(--font-display); font-weight: 800; color: var(--accent); }
+  .footer-links { display: flex; gap: 2rem; }
+  .footer-links a { color: var(--text3); text-decoration: none; font-size: 0.8rem; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--accent); }
+  .footer-copy { font-size: 0.75rem; color: var(--text3); }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 1024px) {
+    .hero-terminal { display: none; }
+    .hero-content { max-width: 100%; }
+  }
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.25rem; }
+    .nav-links, .nav-search { display: none; }
+    .hamburger { display: flex; }
+    .hero { padding: 5rem 1.25rem 3rem; }
+    section { padding: 3.5rem 1.25rem; }
+    .stats { flex-wrap: wrap; }
+    .stat { min-width: 50%; border-right: none; border-bottom: 1px solid var(--border); }
+    .disclaimer { margin: 1.5rem 1.25rem; }
+    footer { flex-direction: column; text-align: center; padding: 2rem 1.25rem; }
+    .footer-links { flex-wrap: wrap; justify-content: center; gap: 1rem; }
+    .nav-logo { font-size: 1.1rem; }
+  }
+  @media (max-width: 480px) {
+    .hero h1 { letter-spacing: -1px; }
+    .hero-cta { flex-direction: column; }
+    .btn-primary, .btn-secondary { justify-content: center; }
+  }
+
+  /* Mobile nav menu */
+  .mobile-nav {
+    display: none; position: fixed; top: 57px; left: 0; right: 0;
+    background: var(--bg2); border-bottom: 1px solid var(--border);
+    padding: 1.5rem; z-index: 99;
+    flex-direction: column; gap: 1.2rem;
+  }
+  .mobile-nav.open { display: flex; }
+  .mobile-nav a {
+    color: var(--text2); text-decoration: none; font-size: 0.9rem;
+    font-weight: 600; letter-spacing: 0.5px;
+  }
+  .mobile-nav a:hover { color: var(--accent); }
+  .mobile-nav-search {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.6rem 1rem; display: flex; gap: 0.5rem;
+  }
+  .mobile-nav-search input {
+    flex: 1; background: none; border: none; outline: none;
+    color: var(--text); font-family: var(--font-mono); font-size: 0.85rem;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="index.html" class="nav-logo">Linux<span>Vault</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Home</a></li>
+    <li><a href="linux-commands.html">Commands</a></li>
+    <li><a href="kali-tools.html">Kali Tools</a></li>
+  </ul>
+  <div class="nav-search">
+    <span class="search-icon">⌕</span>
+    <input type="text" id="navSearch" placeholder="Search commands..." autocomplete="off">
+  </div>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav" id="mobileNav">
+  <div class="mobile-nav-search">
+    <span>⌕</span>
+    <input type="text" placeholder="Search commands..." oninput="mobileSearch(this.value)">
+  </div>
+  <a href="index.html">🏠 Home</a>
+  <a href="linux-commands.html">⌨️ Linux Commands</a>
+  <a href="kali-tools.html">🔒 Kali Linux Tools</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Open Source Learning Platform</div>
+    <h1>
+      <span class="line1">Master Linux &</span>
+      <span class="line2">Kali Linux</span>
+    </h1>
+    <p class="hero-desc">
+      Your complete reference for Linux commands, Kali security tools, and ethical hacking fundamentals. Built for students, sysadmins, and security professionals.
+    </p>
+    <div class="hero-cta">
+      <a href="linux-commands.html" class="btn-primary">⌨ Browse Commands</a>
+      <a href="kali-tools.html" class="btn-secondary">🔒 Kali Tools</a>
+    </div>
+  </div>
+  <div class="hero-terminal">
+    <div class="terminal-window">
+      <div class="terminal-header">
+        <div class="t-dot r"></div><div class="t-dot y"></div><div class="t-dot g"></div>
+        <span class="t-title">root@kali:~</span>
+      </div>
+      <div class="terminal-body">
+        <div class="t-line"><span class="t-prompt">root@kali:~$</span><span class="t-cmd"> uname -a</span></div>
+        <div class="t-output">Linux kali 6.5.0 #1 SMP Kali 2024</div>
+        <div class="t-line" style="margin-top:0.5rem"><span class="t-prompt">root@kali:~$</span><span class="t-cmd"> nmap -sV 192.168.1.1</span></div>
+        <div class="t-output">Starting Nmap 7.94...</div>
+        <div class="t-output">PORT    STATE  SERVICE  VERSION</div>
+        <div class="t-output hi">22/tcp  open   ssh      OpenSSH 9.0</div>
+        <div class="t-output hi">80/tcp  open   http     Apache 2.4.57</div>
+        <div class="t-line" style="margin-top:0.5rem"><span class="t-prompt">root@kali:~$</span><span class="t-cmd"> </span><span class="t-cursor"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat"><span class="stat-num">65+</span><span class="stat-label">Linux Commands</span></div>
+  <div class="stat"><span class="stat-num">10</span><span class="stat-label">Kali Tools</span></div>
+  <div class="stat"><span class="stat-num">100%</span><span class="stat-label">Free Resource</span></div>
+  <div class="stat"><span class="stat-num">∞</span><span class="stat-label">Learning Paths</span></div>
+</div>
+
+<!-- DISCLAIMER -->
+<div class="disclaimer">
+  <span class="disc-icon">⚠️</span>
+  <div>
+    <div class="disc-title">Legal & Ethical Disclaimer</div>
+    <div class="disc-text">
+      The tools and commands documented on this site are provided for <strong>educational purposes only</strong>.
+      Always use security tools exclusively on systems you own or have explicit written permission to test.
+      Unauthorized access to computer systems is illegal and unethical. Follow all applicable laws and ethical guidelines.
+      The authors assume no liability for misuse of this information.
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="section-label">Features</div>
+  <h2 class="section-title">Everything You Need to Learn</h2>
+  <p class="section-desc">A comprehensive reference built for real-world use — from daily sysadmin work to penetration testing fundamentals.</p>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">⌨️</div>
+      <div class="feature-title">65+ Linux Commands</div>
+      <div class="feature-text">Complete reference covering filesystem navigation, process management, networking, and system administration with syntax examples.</div>
+    </div>
+    <div class="feature-card purple">
+      <div class="feature-icon" style="background:rgba(124,58,237,0.1);border-color:rgba(124,58,237,0.3)">🔒</div>
+      <div class="feature-title">Kali Linux Tools</div>
+      <div class="feature-text">Detailed coverage of industry-standard security tools including Nmap, Metasploit, Wireshark, Hydra, and more.</div>
+    </div>
+    <div class="feature-card green">
+      <div class="feature-icon" style="background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.2)">🔍</div>
+      <div class="feature-title">Instant Search</div>
+      <div class="feature-text">Filter commands and tools in real time. Find what you need without scrolling through pages of documentation.</div>
+    </div>
+    <div class="feature-card orange">
+      <div class="feature-icon" style="background:rgba(245,158,11,0.08);border-color:rgba(245,158,11,0.2)">📋</div>
+      <div class="feature-title">Reference Tables</div>
+      <div class="feature-text">Quick-reference cheat sheets for commands and tools with purpose, syntax, and usage examples in one place.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📱</div>
+      <div class="feature-title">Fully Responsive</div>
+      <div class="feature-text">Designed for all screen sizes. Study on desktop, tablet, or mobile without losing readability.</div>
+    </div>
+    <div class="feature-card purple">
+      <div class="feature-icon" style="background:rgba(124,58,237,0.1);border-color:rgba(124,58,237,0.3)">🎓</div>
+      <div class="feature-title">Education First</div>
+      <div class="feature-text">Every tool and command explained with context for ethical use, legal boundaries, and responsible security practice.</div>
+    </div>
+  </div>
+</section>
+
+<!-- COMMANDS PREVIEW -->
+<section class="commands-preview" id="commands">
+  <div class="section-label">Linux Commands</div>
+  <h2 class="section-title">Essential Commands</h2>
+  <p class="section-desc">A snapshot of the most-used Linux commands. Search below or visit the full commands page.</p>
+  <div class="search-bar">
+    <span>⌕</span>
+    <input type="text" id="cmdSearch" placeholder="Filter commands... e.g. grep, ls, chmod" oninput="filterCards(this.value)">
+  </div>
+  <div class="cmd-grid" id="cmdGrid">
+    <!-- Populated by JS -->
+  </div>
+  <div class="view-all-wrap">
+    <a href="linux-commands.html" class="btn-primary" style="display:inline-flex">View All 65+ Commands →</a>
+  </div>
+</section>
+
+<!-- KALI TOOLS -->
+<section class="kali-tools" id="tools">
+  <div class="section-label">Kali Linux</div>
+  <h2 class="section-title">Security Tools</h2>
+  <p class="section-desc">Industry-standard penetration testing and security auditing tools. Remember: use only on authorized systems.</p>
+  <div class="tools-grid" id="toolsGrid">
+    <!-- Populated by JS -->
+  </div>
+  <div class="view-all-wrap" style="margin-top:2rem">
+    <a href="kali-tools.html" class="btn-secondary" style="display:inline-flex">View Full Tools Reference →</a>
+  </div>
+</section>
+
+<!-- REFERENCE TABLE -->
+<section class="reference" id="reference">
+  <div class="section-label">Quick Reference</div>
+  <h2 class="section-title">Command Cheat Sheet</h2>
+  <p class="section-desc">A fast-lookup table of the most important commands and their usage.</p>
+  <div class="table-wrap">
+    <table id="refTable">
+      <thead>
+        <tr>
+          <th>Command</th>
+          <th>Purpose</th>
+          <th>Example Usage</th>
+        </tr>
+      </thead>
+      <tbody id="refBody">
+        <!-- Populated by JS -->
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">LinuxVault</div>
+  <div class="footer-links">
+    <a href="index.html">Home</a>
+    <a href="linux-commands.html">Commands</a>
+    <a href="kali-tools.html">Kali Tools</a>
+  </div>
+  <div class="footer-copy">© 2024 LinuxVault — Educational Use Only</div>
+</footer>
+
+<script>
+const COMMANDS = [
+  { name: 'pwd', desc: 'Print working directory — show current path', syntax: 'pwd' },
+  { name: 'ls', desc: 'List directory contents', syntax: 'ls [options] [path]' },
+  { name: 'ls -la', desc: 'List all files including hidden, with details', syntax: 'ls -la' },
+  { name: 'cd', desc: 'Change directory', syntax: 'cd [directory]' },
+  { name: 'cd ..', desc: 'Go up one directory level', syntax: 'cd ..' },
+  { name: 'mkdir', desc: 'Create a new directory', syntax: 'mkdir [name]' },
+  { name: 'rmdir', desc: 'Remove an empty directory', syntax: 'rmdir [dir]' },
+  { name: 'rm', desc: 'Remove a file', syntax: 'rm [file]' },
+  { name: 'rm -r', desc: 'Recursively remove directory and contents', syntax: 'rm -r [dir]' },
+  { name: 'cp', desc: 'Copy files or directories', syntax: 'cp [src] [dest]' },
+  { name: 'mv', desc: 'Move or rename files', syntax: 'mv [src] [dest]' },
+  { name: 'touch', desc: 'Create empty file or update timestamp', syntax: 'touch [file]' },
+  { name: 'cat', desc: 'Display file contents', syntax: 'cat [file]' },
+  { name: 'grep', desc: 'Search text using patterns', syntax: 'grep [pattern] [file]' },
+  { name: 'chmod', desc: 'Change file permissions', syntax: 'chmod [mode] [file]' },
+  { name: 'chown', desc: 'Change file owner and group', syntax: 'chown [user]:[group] [file]' },
+  { name: 'find', desc: 'Search for files in directory tree', syntax: 'find [path] [options]' },
+  { name: 'ps aux', desc: 'List all running processes', syntax: 'ps aux' },
+  { name: 'kill', desc: 'Send signal to a process by PID', syntax: 'kill [PID]' },
+  { name: 'sudo', desc: 'Execute command as superuser', syntax: 'sudo [command]' },
+  { name: 'ssh', desc: 'Secure shell remote login', syntax: 'ssh [user]@[host]' },
+  { name: 'ping', desc: 'Test network connectivity', syntax: 'ping [host]' },
+  { name: 'ip a', desc: 'Show IP addresses and interfaces', syntax: 'ip a' },
+  { name: 'tar', desc: 'Archive and compress files', syntax: 'tar -czvf [out.tgz] [dir]' },
+  { name: 'wget', desc: 'Download files from the web', syntax: 'wget [url]' },
+  { name: 'uname -a', desc: 'Print all system information', syntax: 'uname -a' },
+  { name: 'df -h', desc: 'Show disk usage in human-readable format', syntax: 'df -h' },
+  { name: 'top', desc: 'Real-time process and resource monitor', syntax: 'top' },
+  { name: 'whoami', desc: 'Print current username', syntax: 'whoami' },
+  { name: 'history', desc: 'Show command history', syntax: 'history' },
+  { name: 'curl', desc: 'Transfer data from or to a server', syntax: 'curl [url]' },
+  { name: 'netstat', desc: 'Network statistics and connections', syntax: 'netstat -tuln' },
+];
+
+const TOOLS = [
+  { name: 'Nmap', cat: 'Network Scanner', desc: 'Network discovery and security auditing tool. Maps open ports, services, and OS detection.', install: 'sudo apt install nmap', icon: '🗺️' },
+  { name: 'Wireshark', cat: 'Packet Analyzer', desc: 'Graphical network protocol analyzer for capturing and inspecting live traffic.', install: 'sudo apt install wireshark', icon: '🦈' },
+  { name: 'Metasploit', cat: 'Exploitation', desc: 'The world\'s most used penetration testing framework for developing and executing exploits.', install: 'sudo apt install metasploit-framework', icon: '💣' },
+  { name: 'Hydra', cat: 'Password Cracking', desc: 'Fast network login cracker supporting numerous protocols including SSH, FTP, HTTP, SMB.', install: 'sudo apt install hydra', icon: '🐉' },
+  { name: 'John the Ripper', cat: 'Password Cracking', desc: 'Classic password security auditing and recovery tool supporting many hash formats.', install: 'sudo apt install john', icon: '🔑' },
+  { name: 'Aircrack-ng', cat: 'Wireless Security', desc: 'Suite of tools for assessing WiFi network security — capture, crack WEP and WPA keys.', install: 'sudo apt install aircrack-ng', icon: '📡' },
+  { name: 'Sqlmap', cat: 'Web Security', desc: 'Automated SQL injection and database takeover tool with broad DBMS support.', install: 'sudo apt install sqlmap', icon: '💉' },
+  { name: 'Nikto', cat: 'Web Scanner', desc: 'Web server scanner that performs comprehensive tests against web servers for vulnerabilities.', install: 'sudo apt install nikto', icon: '🕷️' },
+  { name: 'Burp Suite', cat: 'Web Proxy', desc: 'Integrated platform for web application security testing and manual/automated analysis.', install: 'sudo apt install burpsuite', icon: '🧩' },
+  { name: 'Tcpdump', cat: 'Packet Capture', desc: 'Powerful command-line packet analyzer for capturing and filtering network traffic.', install: 'sudo apt install tcpdump', icon: '📦' },
+];
+
+const REF_TABLE = [
+  { cmd: 'ls -la', purpose: 'List all files with permissions and sizes', example: 'ls -la /home/user' },
+  { cmd: 'grep -r "text" .', purpose: 'Recursively search for text in files', example: 'grep -r "password" /etc/' },
+  { cmd: 'chmod 755 file', purpose: 'Set file permissions (rwxr-xr-x)', example: 'chmod 755 script.sh' },
+  { cmd: 'find / -name "*.conf"', purpose: 'Search for config files system-wide', example: 'find / -name "nginx.conf"' },
+  { cmd: 'ps aux | grep proc', purpose: 'Find specific running process', example: 'ps aux | grep apache' },
+  { cmd: 'tail -f /var/log/syslog', purpose: 'Monitor log file in real time', example: 'tail -f /var/log/auth.log' },
+  { cmd: 'tar -xzvf file.tar.gz', purpose: 'Extract compressed tar archive', example: 'tar -xzvf backup.tar.gz' },
+  { cmd: 'ssh -p 22 user@host', purpose: 'Connect to remote server via SSH', example: 'ssh -p 2222 root@192.168.1.1' },
+  { cmd: 'netstat -tuln', purpose: 'List all listening ports', example: 'netstat -tuln | grep 80' },
+  { cmd: 'df -h', purpose: 'Check available disk space', example: 'df -h /dev/sda1' },
+  { cmd: 'free -h', purpose: 'Display memory usage', example: 'free -h' },
+  { cmd: 'uname -a', purpose: 'Show kernel and system info', example: 'uname -a' },
+  { cmd: 'adduser username', purpose: 'Create a new user account', example: 'adduser john' },
+  { cmd: 'scp file user@host:/path', purpose: 'Securely copy file to remote host', example: 'scp backup.zip root@10.0.0.1:/tmp/' },
+  { cmd: 'kill -9 PID', purpose: 'Force kill a process by PID', example: 'kill -9 1234' },
+];
+
+function renderCards(data) {
+  const grid = document.getElementById('cmdGrid');
+  grid.innerHTML = data.map(c => `
+    <div class="cmd-card" onclick="location.href='linux-commands.html'">
+      <div class="cmd-name">${c.name}</div>
+      <div class="cmd-desc">${c.desc}</div>
+      <div class="cmd-syntax">${c.syntax}</div>
+    </div>
+  `).join('');
+}
+
+function renderTools(data) {
+  const grid = document.getElementById('toolsGrid');
+  grid.innerHTML = data.map(t => `
+    <div class="tool-card">
+      <div class="tool-header">
+        <div class="tool-icon">${t.icon}</div>
+        <div>
+          <div class="tool-name">${t.name}</div>
+          <span class="tool-cat">${t.cat}</span>
+        </div>
+      </div>
+      <div class="tool-desc">${t.desc}</div>
+      <div class="tool-install">${t.install}</div>
+    </div>
+  `).join('');
+}
+
+function renderTable(data) {
+  const body = document.getElementById('refBody');
+  body.innerHTML = data.map(r => `
+    <tr>
+      <td class="td-cmd">${r.cmd}</td>
+      <td class="td-text">${r.purpose}</td>
+      <td class="td-code">${r.example}</td>
+    </tr>
+  `).join('');
+}
+
+function filterCards(query) {
+  const q = query.toLowerCase();
+  const filtered = COMMANDS.filter(c =>
+    c.name.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q)
+  );
+  renderCards(filtered);
+}
+
+function toggleMenu() {
+  document.getElementById('mobileNav').classList.toggle('open');
+}
+
+function mobileSearch(val) {
+  if (val.trim()) {
+    window.location.href = `linux-commands.html?search=${encodeURIComponent(val)}`;
+  }
+}
+
+document.getElementById('navSearch').addEventListener('input', function() {
+  const q = this.value.trim();
+  if (q) window.location.href = `linux-commands.html?search=${encodeURIComponent(q)}`;
+});
+
+renderCards(COMMANDS.slice(0, 12));
+renderTools(TOOLS);
+renderTable(REF_TABLE);
+
+// Sticky nav shadow
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').style.boxShadow =
+    window.scrollY > 10 ? '0 4px 30px rgba(0,0,0,0.4)' : 'none';
+});
+</script>
+</body>
+</html>
